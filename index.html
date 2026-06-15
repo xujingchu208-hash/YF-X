@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>日语助词（を・に・で・が）专项强化练习</title>
+    <style>
+        :root {
+            --primary-color: #4a90e2;
+            --success-color: #2ec4b6;
+            --error-color: #e71d36;
+            --background-color: #f7f9fc;
+            --card-color: #ffffff;
+            --text-color: #2b2d42;
+        }
+
+        body {
+            font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .quiz-container {
+            background-color: var(--card-color);
+            border-radius: 16px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.05);
+            padding: 30px;
+            width: 100%;
+            max-width: 600px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #edf2f7;
+            padding-bottom: 15px;
+        }
+
+        .title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .progress {
+            font-size: 0.9rem;
+            color: #718096;
+        }
+
+        .question-box {
+            font-size: 1.4rem;
+            margin-bottom: 15px;
+            line-height: 1.6;
+            font-weight: 500;
+        }
+
+        .hint-box {
+            font-size: 0.9rem;
+            color: #4a5568;
+            background-color: #ebf8ff;
+            border-left: 4px solid var(--primary-color);
+            padding: 10px 15px;
+            border-radius: 4px;
+            margin-bottom: 25px;
+        }
+
+        .options-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .option-btn {
+            background-color: #f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 15px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            outline: none;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            border-color: var(--primary-color);
+            background-color: #f0f7ff;
+        }
+
+        .option-btn.correct {
+            background-color: #e6fffa;
+            border-color: var(--success-color);
+            color: #0d9488;
+        }
+
+        .option-btn.wrong {
+            background-color: #fff5f5;
+            border-color: var(--error-color);
+            color: #e53e3e;
+        }
+
+        .explanation-box {
+            background-color: #f7fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            display: none;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        .next-btn {
+            width: 100%;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            display: none;
+            font-weight: bold;
+        }
+
+        .next-btn:hover {
+            background-color: #357abd;
+        }
+
+        .result-screen {
+            text-align: center;
+            display: none;
+        }
+
+        .result-score {
+            font-size: 3rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+
+<div class="quiz-container">
+    <!-- 答题主界面 -->
+    <div id="quiz-screen">
+        <div class="header">
+            <div class="title">助词强化练习</div>
+            <div class="progress" id="progress-text">第 1 / -- 题</div>
+        </div>
+        <div class="question-box" id="question-text">Loading...</div>
+        <div class="hint-box" id="hint-text">Loading...</div>
+        <div class="options-container" id="options-grid"></div>
+        <div class="explanation-box" id="explanation-text"></div>
+        <button class="next-btn" id="next-button" onclick="nextQuestion()">下一题</button>
+    </div>
+
+    <!-- 结算界面 -->
+    <div id="result-screen" class="result-screen">
+        <h2>测试完成！</h2>
+        <div class="result-score" id="final-score">0 / 0</div>
+        <p id="result-comment"></p>
+        <button class="next-btn" style="display:block; margin-top:20px;" onclick="restartQuiz()">重新挑战</button>
+    </div>
+</div>
+
+<script>
+    const quizData = [
+        {
+            "question": "私は毎日、近くの公園（　）散歩します。",
+            "hint": "当动作涉及“通过”或“经由”某个空间时，应该用哪个助词？",
+            "options": ["を", "に", "で", "が"],
+            "correct": 0,
+            "rationale": "【を】“散歩する”、“歩く”、“渡る”等移动动词，在表示动作经过、通过的场所时使用「を」。"
+        },
+        {
+            "question": "机の上に本（　）あります。",
+            "hint": "引出静止存在的事物（主语）时，通常用哪个助词？",
+            "options": ["を", "に", "で", "が"],
+            "correct": 3,
+            "rationale": "【が】在「～に～がある / いる」句型中，存在的物或人是句子的主语，用「が」引出。"
+        },
+        {
+            "question": "レストラン（　）友達と晩ご飯を食べました。",
+            "hint": "这个句子强调的是在某个地点进行了具体的“吃饭”活动。",
+            "options": ["を", "に", "で", "が"],
+            "correct": 2,
+            "rationale": "【で】表示具体动作或行为发生的场所时，使用助词「で」。"
+        },
+        {
+            "question": "お腹（　）空きましたね。",
+            "hint": "描述自然发生的生理现象或身体状态时，主语后面接什么？",
+            "options": ["を", "に", "で", "が"],
+            "correct": 3,
+            "rationale": "【が】「お腹が空く（状况/生理现象）」是固定搭配，表示身体客观状态的主语用「が」。"
+        },
+        {
+            "question": "タクシー（　）駅まで行きます。",
+            "hint": "去车站所使用的“交通工具/手段”是什么？",
+            "options": ["を", "に", "で", "が"],
+            "correct": 2,
+            "rationale": "【で】表示完成动作所使用的工具、交通手段或材料时，使用助词「で」。"
+        },
+        {
+            "question": "毎朝、近くの橋（　）渡って学校へ行きます。",
+            "hint": "“渡る（过桥）”属于移动、穿越空间的动作。",
+            "options": ["を", "に", "で", "が"],
+            "correct": 0,
+            "rationale": "【ကို】移动动词表示穿越、通过某个空间或场所时，该场所后面接「を」。"
+        },
+        {
+            "question": "あそこにきれいな花（　）咲いています。",
+            "hint": "描述眼前看到的客观状态或自然现象时，主语用什么？",
+            "options": ["を", "に", "で", "が"],
+            "correct": 3,
+            "rationale": "【が】描述自然现象或眼前发现的客观事实时，主语通常用「が」来强调。"
+        },
+        {
+            "question": "図書館（　）三時間勉強しました。",
+            "hint": "在图书馆里进行了“学习”这一具体的行为动作。",
+            "options": ["を", "に", "で", "が"],
+            "correct": 2,
+            "rationale": "【で】表示具体动作、行为发生的具体场所时，使用助词「で」。"
+        },
+        {
+            "question": "来月、北海道（　）旅行に行きたいです。",
+            "hint": "配合移动动词“行く”表示最终的目的地。",
+            "options": ["を", "に", "で", "が"],
+            "correct": 1,
+            "rationale": "【に】表示移动的方向或最终目的地时，使用「に」（或「へ」）。"
+        },
+        {
+            "question": "はさみ（　）紙を切ります。",
+            "hint": "“剪刀”在这里是作为剪纸的什么而存在的？",
+            "options": ["を", "に", "で", "が"],
+            "correct": 2,
+            "rationale": "【で】表示动作所使用的工具、手段或材料时，使用助词「で」。"
+        },
+        {
+            "question": "私は刺身（　）食べられません。",
+            "hint": "当表达某种能力（能吃、不能吃）的对象时，通常用哪个助词？",
+            "options": ["を", "に", "で", "が"],
+            "correct": 3,
+            "rationale": "【が】在表达“好き、嫌い、できる、わかる、食べられる（能力型）”等状态或能力时，对象常用「が」。"
+        },
+        {
+            "question": "会議（　）遅れてしまいました。",
+            "hint": "“延迟、迟到（遅れる）”通常有一个针对的目标或预定的场合。",
+            "options": ["を", "に", "で", "が"],
+            "correct": 1,
+            "rationale": "【に】对于“遅れる（迟到）”、“間に合う（赶上）”等词，针对的目标场合用「に」。"
+        },
+        {
+            "question": "風（　）木が倒れました。",
+            "hint": "树倒了是因为什么？这个助词在这里表示原因。",
+            "options": ["を", "に", "で", "が"],
+            "correct": 2,
+            "rationale": "【で】助词「で」除了表示工具和地点，还可以表示引起某种结果的原因或理由。"
+        },
+        {
+            "question": "お父さん（　）ネクタイを買いに行きました。",
+            "hint": "这个动作的“受益者”或“购买的对象”是谁？",
+            "options": ["を", "に", "で", "が"],
+            "correct": 1,
+            "rationale": "【に】这里的「に」表示动作的目的对象，即“为谁”或“给谁”买。"
+        },
+        {
+            "question": "日本語の先生（　）なりたいです。",
+            "hint": "“成为（なる）”之后的状态身份变化，固定搭配哪个助词？",
+            "options": ["を", "に", "で", "が"],
+            "correct": 1,
+            "rationale": "【に】表示职衔、身份、状态的变化结果时，固定搭配使用「～になる」。"
+        },
+        {
+            "question": "週末は家（　）ゆっくり休みます。",
+            "hint": "休み（休息）是一个具体的动作行为。",
+            "options": ["を", "に", "で", "が"],
+            "correct": 2,
+            "rationale": "【で】具体动作发生的场所使用「で」，而不是存在的「に」。"
+        },
+        {
+            "question": "毎日、公園（　）走っています。",
+            "hint": "“跑（走る）”在这里包含穿过、经由公园的含义。",
+            "options": ["を", "に", "で", "が"],
+            "correct": 0,
+            "rationale": "【を】在某个场所里进行带有移动轨迹的动作（如跑、散步）时，场所用「を」。"
+        },
+        {
+            "question": "お酒（　）弱いですから、飲みません。",
+            "hint": "表示对某种事物的耐受力（强/弱）或性质的对象。",
+            "options": ["を", "に", "で", "が"],
+            "correct": 1,
+            "rationale": "【に】「～に弱い / 強い」是固定搭配，表示某方面的耐受力对象用「に」。"
+        },
+        {
+            "question": "この映画（　）とても感動しました。",
+            "hint": "为何而感动？表示心理反应的原因/对象。",
+            "options": ["を", "に", "で", "が"],
+            "correct": 1,
+            "rationale": "【に】「感動する」、「驚く」等心理动词的对象或诱因通常用「に」表示。"
+        },
+        {
+            "question": "昨日、友達（　）会いました。",
+            "hint": "“见面（会う）”动作的对象是谁？",
+            "options": ["を", "に", "で", "が"],
+            "correct": 1,
+            "rationale": "【に】相互动作中，单向指向的对方、互动的对象常用「に」。"
+        },
+        {
+            "question": "雨（　）道が混んでいます。",
+            "hint": "道堵车的“原因”是什么？",
+            "options": ["を", "に", "で", "が"],
+            "correct": 2,
+            "rationale": "【で】表示因自然现象、疾病、事故而引起非意志性结果时，用「で」表示原因。"
+        },
+        {
+            "question": "あそこに交番（　）ありますよ。",
+            "hint": "单纯提示某物存在（あります）的主语。",
+            "options": ["を", "に", "で", "が"],
+            "correct": 3,
+            "rationale": "【が】表示客观存在时，存在的人或物固定搭配使用「が」作为主语。"
+        },
+        {
+            "question": "お土産はデパート（　）買いました。",
+            "hint": "“买（買う）”这个商业动作发生的场所。",
+            "options": ["を", "に", "で", "が"],
+            "correct": 2,
+            "rationale": "【で】进行买卖、工作等具体社会活动的场所要用「で」。"
+        },
+        {
+            "question": "局までバス（　）十五分くらいかかります。",
+            "hint": "利用公交车这一“交通手段”。",
+            "options": ["を", "に", "で", "が"],
+            "correct": 2,
+            "rationale": "【で】表示交通工具、移动手段时，使用助词「で」。"
+        },
+        {
+            "question": "日本の生活（　）慣れましたか。",
+            "hint": "“习惯（慣れる）”的对象或适应的目标。",
+            "options": ["を", "に", "で", "が"],
+            "correct": 1,
+            "rationale": "【に】「～に慣れる」是固定搭配，表示适应或融入的目标对象。"
+        },
+        {
+            "question": "田中さんは今、教室（　）います。",
+            "hint": "“田中（人）”在教室这一空间里的静态存在。",
+            "options": ["を", "に", "で", "が"],
+            "correct": 1,
+            "rationale": "【に】表示人或动物“存在”的地点，搭配“いる”时用「に」。"
+        },
+        {
+            "question": "このテストは鉛筆（　）書いてください。",
+            "hint": "书写所使用的“工具材料”。",
+            "options": ["を", "に", "で", "が"],
+            "correct": 2,
+            "rationale": "【で】书写工具、绘画材料等手段工具，一律使用「で」。"
+        },
+        {
+            "question": "毎日、お風呂（　）入ります。",
+            "hint": "“进入（入る）”的目标空间。",
+            "options": ["を", "に", "で", "が"],
+            "correct": 1,
+            "rationale": "【に】「～に入る」是进入、投入某个空间的固定方向性搭配，用「に」。"
+        },
+        {
+            "question": "テニス（　）上手になりたいです。",
+            "hint": "表示能力高低（上手、下手）的擅长领域。",
+            "options": ["を", "に", "で", "が"],
+            "correct": 3,
+            "rationale": "【が】「上手 / 下手」等表示能力的形容词，其对象名词后加「が」。"
+        },
+        {
+            "question": "朝、家（　）出ます。",
+            "hint": "“离开（出る）”某个内部空间的起点。",
+            "options": ["を", "に", "で", "が"],
+            "correct": 0,
+            "rationale": "【を】表示离开的起点、分离的场所时，常与“出る”、“卒業する”等动词搭配使用「を」。"
+        },
+        {
+            "question": "私に弟（　）お菓子をあげました。",
+            "hint": "给予动作的“接受方”是谁？",
+            "options": ["を", "に", "で", "が"],
+            "correct": 1,
+            "rationale": "【に】在授受动词（あげます / くれます）中，礼物的接收者或受益者用「に」。"
+        },
+        {
+            "question": "地震（　）ビルが壊れました。",
+            "hint": "大楼被毁坏的外部自然原因。",
+            "options": ["を", "に", "で", "が"],
+            "correct": 2,
+            "rationale": "【で】自然灾害、不可抗力导致的结果，原因用「で」表示。"
+        },
+        {
+            "question": "一ヶ月（　）三回映画を見ます。",
+            "hint": "表示时间上的频率或分配的标准。",
+            "options": ["を", "に", "で", "が"],
+            "correct": 1,
+            "rationale": "【に】在一定的时间范围内表示动作发生的频率时，时间单位后接「に」。"
+        },
+        {
+            "question": "犬（　）怖いです。",
+            "hint": "害怕（怖い）这种心理情感所指向的对象。",
+            "options": ["を", "に", "で", "が"],
+            "correct": 3,
+            "rationale": "【が】表示人的主观情感（怖いです、好きです、欲しいです）的对象时用「が」。"
+        },
+        {
+            "question": "エレベーター（　）五階まで行きます。",
+            "hint": "把电梯当做上楼的“交通手段”。",
+            "options": ["を", "に", "で", "が"],
+            "correct": 2,
+            "rationale": "【で】利用垂直交通工具或任何手段时，使用「で」表示方法工具。"
+        },
+        {
+            "question": "私は先生（　）質問をしました。",
+            "hint": "提问动作指向的对象是谁？",
+            "options": ["を", "に", "で", "が"],
+            "correct": 1,
+            "rationale": "【に】向某人寻求、动作指向某人（如提问、打电话）时，对方用「に」。"
+        },
+        {
+            "question": "机の端（　）コップを置きました。",
+            "hint": "放置动作完成后，杯子最终“停留的附着点”。",
+            "options": ["を", "に", "で", "が"],
+            "correct": 1,
+            "rationale": "【に】「置く」、「座る」、「住む」等强调动作完成后状态留存的归着点用「に」。"
+        },
+        {
+            "question": "外（　）遊ぶのは楽しいです。",
+            "hint": "“玩耍（遊ぶ）”这一充满活力的具体动作发生的地点。",
+            "options": ["を", "に", "で", "が"],
+            "correct": 2,
+            "rationale": "【で】具体动作发生的场所、舞台，使用助词「で」。"
+        },
+        {
+            "question": "ニュース（　）知りました。",
+            "hint": "获得这个消息的“渠道和媒介”是什么？",
+            "options": ["を", "に", "で", "が"],
+            "correct": 2,
+            "rationale": "【で】通过电视、新闻、网络等媒介获取信息时，媒介用「で」表示渠道。"
+        },
+        {
+            "question": "このプレゼント、誰（　）もらいましたか。",
+            "hint": "“得到（もらう）”动作的来源者。",
+            "options": ["を", "に", "传", "が"],
+            "correct": 1,
+            "rationale": "【に】在接收动作中，表示人作为信息的发出方或物品的给予方来源时用「に」或「から」。"
+        },
+        {
+            "question": "あの山（　）登るのは大変です。",
+            "hint": "攀登（登る）的目标指向。",
+            "options": ["を", "に", "で", "が"],
+            "correct": 1,
+            "rationale": "【に】「～に登る」侧重于向着一个高处目标点前进，固定搭配「に」。"
+        },
+        {
+            "question": "李さんは部屋（　）入っていきました。",
+            "hint": "移动并“进入”某个特定的封闭空间。",
+            "options": ["を", "に", "で", "が"],
+            "correct": 1,
+            "rationale": "【に】表示移动动作的进入点、归着点时，使用助词「に」。"
+        },
+        {
+            "question": "鳥が空（　）飛んでいます。",
+            "hint": "飞（飛ぶ）属于在空中进行空间移动的动作。",
+            "options": ["を", "に", "で", "が"],
+            "correct": 0,
+            "rationale": "【を】在三维空间中穿行、经过、移动（如飞、游、跑）时，场所接「を」。"
+        },
+        {
+            "question": "病気（　）学校を休んでしまいました。",
+            "hint": "请假不来学校的“原因”。",
+            "options": ["を", "に", "で", "が"],
+            "correct": 2,
+            "rationale": "【で】由于疾病、事故等身体或客观突发原因导致某一结果，用「で」。"
+        },
+        {
+            "question": "私は新しいカメラ（　）欲しいです。",
+            "hint": "表示主观愿望（欲しい）的对象是什么？",
+            "options": ["を", "に", "で", "が"],
+            "correct": 3,
+            "rationale": "【が】表示心理欲望「～が欲しい（想要某物）」时，对象要用「が」引出。"
+        },
+        {
+            "question": "大学を卒業して、エンジニア（　）なりました。",
+            "hint": "表示身份、职业的最终“变化结果”。",
+            "options": ["を", "に", "で", "が"],
+            "correct": 1,
+            "rationale": "【に】状态或身份历经变化后达到的新状态，固定搭配使用「～になる」。"
+        },
+        {
+            "question": "角の店（　）美味しいパンが売っています。",
+            "hint": "在这个店里发生了“售卖”这一商业活动动作。",
+            "options": ["を", "に", "で", "が"],
+            "correct": 2,
+            "rationale": "【で】店里不仅是存在，还在进行售卖这一动态行为，因此用「で」。"
+        },
+        {
+            "question": "このレポートは日本語（　）書いてください。",
+            "hint": "写报告所使用的“语言工具/媒介”。",
+            "options": ["を", "に", "で", "get"],
+            "correct": 2,
+            "rationale": "【で】除了具体物体，语言、文字、技术等抽象的手段和媒介也属于「で」的范围。"
+        },
+        {
+            "question": "友達（　）電話をかけました。",
+            "hint": "打电话（電話をかける）这一单向动作的目标指向对方。",
+            "options": ["を", "に", "で", "が"],
+            "correct": 1,
+            "rationale": "【に】「～に電話をかける」是固定动作指向搭配，表示动作联系的对象。"
+        },
+        {
+            "question": "お土産はデパート（　）買いました。",
+            "hint": "“买（買う）”这个商业动作发生的场所。",
+            "options": ["を", "に", "で", "が"],
+            "correct": 2,
+            "rationale": "【で】进行买卖、工作等具体社会活动的场所要用「で」。"
+        }
+    ];
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let hasAnswered = false;
+
+    function loadQuestion() {
+        hasAnswered = false;
+        const currentData = quizData[currentQuestionIndex];
+        
+        document.getElementById("progress-text").innerText = `第 ${currentQuestionIndex + 1} / ${quizData.length} 题`;
+        document.getElementById("question-text").innerText = currentData.question;
+        document.getElementById("hint-text").innerText = `提示：${currentData.hint}`;
+        
+        const optionsGrid = document.getElementById("options-grid");
+        optionsGrid.innerHTML = "";
+        
+        currentData.options.forEach((option, index) => {
+            const button = document.createElement("button");
+            button.className = "option-btn";
+            button.innerText = option;
+            button.onclick = () => selectOption(index, button);
+            optionsGrid.appendChild(button);
+        });
+
+        document.getElementById("explanation-text").style.display = "none";
+        document.getElementById("next-button").style.display = "none";
+    }
+
+    function selectOption(selectedIndex, selectedButton) {
+        if (hasAnswered) return;
+        hasAnswered = true;
+
+        const currentData = quizData[currentQuestionIndex];
+        const buttons = document.querySelectorAll(".option-btn");
+
+        buttons.forEach((btn, idx) => {
+            btn.disabled = true;
+            if (idx === currentData.correct) {
+                btn.classList.add("correct");
+            }
+        });
+
+        if (selectedIndex === currentData.correct) {
+            score++;
+        } else {
+            selectedButton.classList.add("wrong");
+        }
+
+        const expBox = document.getElementById("explanation-text");
+        expBox.innerText = currentData.rationale;
+        expBox.style.display = "block";
+
+        const nextBtn = document.getElementById("next-button");
+        if (currentQuestionIndex === quizData.length - 1) {
+            nextBtn.innerText = "查看结果";
+        } else {
+            nextBtn.innerText = "下一题";
+        }
+        nextBtn.style.display = "block";
+    }
+
+    function nextQuestion() {
+        if (currentQuestionIndex < quizData.length - 1) {
+            currentQuestionIndex++;
+            loadQuestion();
+        } else {
+            showResult();
+        }
+    }
+
+    function showResult() {
+        document.getElementById("quiz-screen").style.display = "none";
+        document.getElementById("result-screen").style.display = "block";
+        document.getElementById("final-score").innerText = `${score} / ${quizData.length}`;
+        
+        let comment = "";
+        const rate = score / quizData.length;
+        if (rate === 1) comment = "素晴らしい！全对！你已经完全掌握这些助词了！";
+        else if (rate >= 0.8) comment = "太厉害了！正确率极高，N2考试助词部分稳了！";
+        else if (rate >= 0.6) comment = "做得不错！错题是很好的积累，多看解析能更上一层楼！";
+        else comment = "别灰心！50道深度强化不容易，再来一次培养语感吧！";
+        
+        document.getElementById("result-comment").innerText = comment;
+    }
+
+    function restartQuiz() {
+        currentQuestionIndex = 0;
+        score = 0;
+        document.getElementById("quiz-screen").style.display = "block";
+        document.getElementById("result-screen").style.display = "none";
+        loadQuestion();
+    }
+
+    window.onload = loadQuestion;
+</script>
+
+</body>
+</html>
